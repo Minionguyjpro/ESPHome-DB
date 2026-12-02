@@ -94,7 +94,11 @@ light:
           lambda: |-
             static float brightness = 0.05;
             static int direction = 1;
-            id(led).set_level(brightness);
+            auto call = id(led).make_call();
+            call.set_state(true);
+            call.set_brightness(brightness);
+            call.set_transition_length(0);
+            call.perform();
             brightness += direction * 0.002;
             if (brightness >= 0.3) direction = -1;
             if (brightness <= 0.05) direction = 1;
@@ -105,7 +109,11 @@ light:
             static float brightness = 0.0;
             if (random_float() < 0.02) brightness = 1.0;  // Random flash
             brightness *= 0.9;  // Fade out
-            id(led).set_level(brightness);
+            auto call = id(led).make_call();
+            call.set_state(brightness > 0.01);
+            call.set_brightness(brightness);
+            call.set_transition_length(0);
+            call.perform();
       - lambda:
           name: "Waarschuwing"
           update_interval: 100ms
@@ -113,11 +121,11 @@ light:
             static bool state = false;
             state = !state;
 
-            if (state) {
-              id(led).set_level(1.0);
-            } else {
-              id(led).set_level(0.0);
-            }
+            auto call = id(led).make_call();
+            call.set_state(state);
+            call.set_brightness(1.0);
+            call.set_transition_length(0);
+            call.perform();
     name: "Blauwe LED"
     icon: mdi:led-on
 
