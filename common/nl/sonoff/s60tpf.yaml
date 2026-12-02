@@ -5,7 +5,7 @@ substitutions:
     - delay: 2s
     - switch.turn_on: relay
   has_relay: "true"
-  restore_mode: RESTORE_DEFAULT_OFF
+  restore_mode: DISABLED
 
 packages:
   common: !include ../generic.yaml
@@ -15,17 +15,22 @@ esphome:
   name: ${device_name}
   friendly_name: ${friendly_name}
   on_boot:
-    priority: -50
-    then:
-      - lambda: |-
-          if (id(boot_mode_value) == "Aan") {
-           id(relay).turn_on();
-          } else if (id(boot_mode_value) == "Uit") {
-            id(relay).turn_off();
-          }
-          // "Laatste status onthouden" → do nothing, ESPHome restores last state automatically
-      - lambda: |-
-          id(boot_mode).publish_state(id(boot_mode_value));
+    - priority: 700
+      then:
+        - lambda: |-
+            id(relay).set_restore_mode(switch_::SWITCH_RESTORE_DEFAULT_OFF);
+            bool on = id(relay).get_initial_state().value_or(false);
+            const auto choice = id(boot_mode).current_option();
+            if (choice == "Aan") {
+              on = true;
+            } else if (choice == "Uit") {
+              on = false;
+            }
+            if (on) {
+              id(relay).turn_on();
+            } else {
+              id(relay).turn_off();
+            }
 
 esp32:
   variant: esp32c3
@@ -36,11 +41,6 @@ logger:
   baud_rate: 0
 
 globals:
-  - id: boot_mode_value
-    type: std::string
-    restore_value: true
-    initial_value: '"Laatste status onthouden"'
-
   - id: saved_state_value
     type: std::string
     restore_value: true
@@ -146,7 +146,7 @@ number:
     step: 0.1
     unit_of_measurement: "A"
     initial_value: 10.0
-    mode: box  # or slider
+    mode: box
     entity_category: config
 
 interval:
@@ -199,10 +199,10 @@ select:
       - "Laatste status onthouden"
       - "Aan"
       - "Uit"
-    set_action:
-      - lambda: |-
-          ESP_LOGI("boot_mode", "Boot mode changed to: %s", x.c_str());
-          id(boot_mode_value) = x;
+    initial_option: "Laatste status onthouden"
+    on_value:
+      - delay: 0s
+      - lambda: global_preferences->sync();
 
 switch:
   - platform: gpio
@@ -211,22 +211,22 @@ switch:
     name: None
     restore_mode: ${restore_mode}
     on_turn_on:
-      then:
-        - lambda: |-
-            id(saved_state_value) = "Aan";
-            id(overcurrent_alert) = false;
+      - lambda: global_preferences->sync();
+      - lambda: |-
+          id(saved_state_value) = "Aan";
+          id(overcurrent_alert) = false;
 
-            if (!id(previous_led_effect).empty()) {
-              auto call = id(led).turn_on();
-              call.set_effect(id(previous_led_effect).c_str());
-              call.perform();
-            } else {
-              id(led).turn_on();
-            }
+          if (!id(previous_led_effect).empty()) {
+            auto call = id(led).turn_on();
+            call.set_effect(id(previous_led_effect).c_str());
+            call.perform();
+          } else {
+            id(led).turn_on();
+          }
     on_turn_off:
-      then:
-        - lambda: |-
-            id(saved_state_value) = "Uit";
+      - lambda: global_preferences->sync();
+      - lambda: |-
+          id(saved_state_value) = "Uit";
 
 uart:
   rx_pin: GPIO7
@@ -390,7 +390,7 @@ sensor:
     device_class: energy
     state_class: total_increasing
     filters:
-      - multiply: 0.001  # Converts W·h → kWh
+      - multiply: 0.001
 
   - platform: internal_temperature
     name: "Interne temperatuur"
