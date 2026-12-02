@@ -131,9 +131,7 @@ light:
 
 output:
   - platform: ledc
-    pin:
-      number: GPIO5
-      inverted: true
+    pin: GPIO5
     id: blue_led_pwm
 
 number:
