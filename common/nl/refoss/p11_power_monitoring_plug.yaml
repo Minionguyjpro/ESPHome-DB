@@ -38,6 +38,11 @@ logger:
   baud_rate: 0
 
 globals:
+  - id: saved_boot_mode
+    type: std::string
+    restore_value: true
+    initial_value: '"Laatste status onthouden"'
+    
   - id: double_press_detected
     type: bool
     restore_value: false
@@ -240,9 +245,14 @@ select:
       - "Aan"
       - "Uit"
     initial_option: "Laatste status onthouden"
-    on_value:
-      - delay: 0s
-      - lambda: global_preferences->sync();
+    lambda: |-
+      return id(saved_boot_mode);
+    set_action:
+          - lambda: |-
+              id(saved_boot_mode) = x;
+              global_preferences->sync();
+              // Publish state back so Home Assistant updates immediately
+              id(boot_mode).publish_state(x);
 
 switch:
   - platform: gpio
