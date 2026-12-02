@@ -18,12 +18,14 @@ esphome:
       then:
         - lambda: |-
             id(relay).set_restore_mode(switch_::SWITCH_RESTORE_DEFAULT_OFF);
-            bool on = id(relay).get_initial_state().value_or(true);
-            const auto choice = id(boot_mode).current_option();
+            bool on = false;
+            const std::string choice = id(saved_boot_mode);
             if (choice == "Aan") {
               on = true;
             } else if (choice == "Uit") {
               on = false;
+            } else if (choice == "Laatste status onthouden") {
+              on = (id(saved_state_value) == "Aan");
             }
             if (on) {
               id(relay).turn_on();
@@ -42,6 +44,11 @@ globals:
     type: std::string
     restore_value: true
     initial_value: '"Laatste status onthouden"'
+
+  - id: saved_state_value
+    type: std::string
+    restore_value: true
+    initial_value: '"Uit"'
     
   - id: double_press_detected
     type: bool
@@ -259,6 +266,7 @@ switch:
     on_turn_on:
       - lambda: global_preferences->sync();
       - lambda: |-
+          id(saved_state_value) = "Aan";
           id(overcurrent_alert) = false;
 
           if (!id(previous_led_effect).empty()) {
@@ -271,7 +279,7 @@ switch:
     on_turn_off:
       - lambda: global_preferences->sync();
       - lambda: |-
-          // state saved automatically by preferences sync
+          id(saved_state_value) = "Uit";
 
 uart:
   rx_pin: GPIO03
