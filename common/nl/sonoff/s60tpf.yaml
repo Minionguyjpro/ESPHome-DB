@@ -198,13 +198,10 @@ select:
     name: "Opstartgedrag"
     icon: mdi:power-settings
     entity_category: config
-    restore_value: true
-    optimistic: true
     options:
       - "Laatste status onthouden"
       - "Aan"
       - "Uit"
-    initial_option: "Laatste status onthouden"
     lambda: |-
       return id(saved_boot_mode);
     set_action:
