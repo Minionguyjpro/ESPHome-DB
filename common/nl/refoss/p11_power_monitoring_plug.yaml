@@ -5,7 +5,7 @@ substitutions:
     - delay: 2s
     - switch.turn_on: relay
   has_relay: "true"
-  restore_mode: DISABLED
+  restore_mode: RESTORE_DEFAULT_OFF
 
 packages:
   common: !include ../generic.yaml
@@ -16,28 +16,23 @@ esphome:
   on_boot:
     - priority: 700
       then:
-        - delay: 1s
+        - delay: 1.5s
         - lambda: |-
-            bool on = false;
-            const std::string choice = id(saved_boot_mode);
-            ESP_LOGI("boot_debug", "Gekozen opstartgedrag: '%s'", choice.c_str());
-            ESP_LOGI("boot_debug", "Opgeslagen relais status: '%s'", id(saved_state_value).c_str());
-
-            if (choice == "Aan") {
-              on = true;
-            } else if (choice == "Uit") {
-              on = false;
-            } else if (choice == "Laatste status onthouden") {
-              on = (id(saved_state_value) == "Aan");
-            }
-            
-            ESP_LOGI("boot_debug", "Eindresultaat 'on' = %s", on ? "true" : "false");
-
-            if (on) {
-              id(relay).turn_on();
-            } else {
-              id(relay).turn_off();
-            }
+          const std::string choice = id(saved_boot_mode);
+          bool on = false;
+          if (choice == "Aan") {
+            on = true;
+          } else if (choice == "Uit") {
+            on = false;
+          } else if (choice == "Laatste status onthouden") {
+            on = (id(saved_state_value) == "Aan");
+          }
+          
+          if (on) {
+            id(relay).turn_on();
+          } else {
+            id(relay).turn_off();
+          }
 
 esp8266:
   board: esp01_1m
