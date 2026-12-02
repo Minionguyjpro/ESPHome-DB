@@ -264,9 +264,10 @@ switch:
     name: None
     restore_mode: ${restore_mode}
     on_turn_on:
-      - lambda: global_preferences->sync();
       - lambda: |-
           id(saved_state_value) = "Aan";
+          global_preferences->sync();
+          
           id(overcurrent_alert) = false;
 
           if (!id(previous_led_effect).empty()) {
@@ -277,9 +278,9 @@ switch:
             id(led).turn_on();
           }
     on_turn_off:
-      - lambda: global_preferences->sync();
       - lambda: |-
           id(saved_state_value) = "Uit";
+          global_preferences->sync();
 
 uart:
   rx_pin: GPIO03
