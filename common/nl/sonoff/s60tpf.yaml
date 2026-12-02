@@ -41,6 +41,11 @@ logger:
   baud_rate: 0
 
 globals:
+  - id: saved_boot_mode
+      type: std::string
+      restore_value: true
+      initial_value: '"Laatste status onthouden"'
+      
   - id: saved_state_value
     type: std::string
     restore_value: true
@@ -200,10 +205,14 @@ select:
       - "Aan"
       - "Uit"
     initial_option: "Laatste status onthouden"
-    on_value:
-      - delay: 0s
-      - lambda: global_preferences->sync();
-
+    lambda: |-
+      return id(saved_boot_mode);
+    set_action:
+      - lambda: |-
+          id(saved_boot_mode) = x;
+          global_preferences->sync();
+          id(boot_mode).publish_state(x);
+          
 switch:
   - platform: gpio
     pin: GPIO4
