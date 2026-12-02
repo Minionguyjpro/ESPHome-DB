@@ -20,8 +20,8 @@ esphome:
         - lambda: |-
             bool on = false;
             const std::string choice = id(saved_boot_mode);
-            ESP_LOGD("boot_debug", "Gekozen opstartgedrag: '%s'", choice.c_str());
-            ESP_LOGD("boot_debug", "Opgeslagen relais status: '%s'", id(saved_state_value).c_str());
+            ESP_LOGI("boot_debug", "Gekozen opstartgedrag: '%s'", choice.c_str());
+            ESP_LOGI("boot_debug", "Opgeslagen relais status: '%s'", id(saved_state_value).c_str());
 
             if (choice == "Aan") {
               on = true;
@@ -31,7 +31,7 @@ esphome:
               on = (id(saved_state_value) == "Aan");
             }
             
-            ESP_LOGD("boot_debug", "Eindresultaat 'on' = %s", on ? "true" : "false");
+            ESP_LOGI("boot_debug", "Eindresultaat 'on' = %s", on ? "true" : "false");
 
             if (on) {
               id(relay).turn_on();
