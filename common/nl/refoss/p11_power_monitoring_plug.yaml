@@ -16,6 +16,7 @@ esphome:
   on_boot:
     - priority: 700
       then:
+        - delay: 1s
         - lambda: |-
             id(relay).set_restore_mode(switch_::SWITCH_RESTORE_DEFAULT_OFF);
             bool on = false;
