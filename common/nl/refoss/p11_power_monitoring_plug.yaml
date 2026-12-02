@@ -18,21 +18,21 @@ esphome:
       then:
         - delay: 1.5s
         - lambda: |-
-          const std::string choice = id(saved_boot_mode);
-          bool on = false;
-          if (choice == "Aan") {
-            on = true;
-          } else if (choice == "Uit") {
-            on = false;
-          } else if (choice == "Laatste status onthouden") {
-            on = (id(saved_state_value) == "Aan");
-          }
-          
-          if (on) {
-            id(relay).turn_on();
-          } else {
-            id(relay).turn_off();
-          }
+            const std::string choice = id(saved_boot_mode);
+            bool on = false;
+            if (choice == "Aan") {
+              on = true;
+            } else if (choice == "Uit") {
+              on = false;
+            } else if (choice == "Laatste status onthouden") {
+              on = (id(saved_state_value) == "Aan");
+            }
+            
+            if (on) {
+              id(relay).turn_on();
+            } else {
+              id(relay).turn_off();
+            }
 
 preferences:
   flash_write_interval: never
