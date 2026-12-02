@@ -346,9 +346,6 @@ sensor:
       filters:
         - skip_initial: 3
         - throttle_average: 10s
-        - calibrate_linear:
-            - 0.0 -> 0.0
-            - 122.9 -> 232.6
     current:
       id: current_raw
       internal: true
@@ -357,9 +354,6 @@ sensor:
       internal: true
       filters:
         - skip_initial: 3
-        - calibrate_linear:
-          - 0.0 -> 0.0
-          - 8.8 -> 16.8
         - lambda: |-
             if (x < 0.0 && x > -0.2) return 0.0;
             return x;
