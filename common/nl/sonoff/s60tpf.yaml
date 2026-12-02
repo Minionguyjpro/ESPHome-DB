@@ -33,6 +33,7 @@ esp32:
     type: esp-idf
     
 logger:
+  baud_rate: 0
 
 globals:
   - id: boot_mode_value
