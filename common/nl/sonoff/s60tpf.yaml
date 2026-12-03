@@ -42,9 +42,9 @@ logger:
 
 globals:
   - id: saved_boot_mode
-      type: std::string
-      restore_value: true
-      initial_value: '"Laatste status onthouden"'
+    type: std::string
+    restore_value: true
+    initial_value: '"Laatste status onthouden"'
       
   - id: saved_state_value
     type: std::string
