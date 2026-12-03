@@ -16,7 +16,6 @@ esphome:
   on_boot:
     - priority: 700
       then:
-        - delay: 1.5s
         - lambda: |-
             const std::string choice = id(saved_boot_mode);
             bool on = false;
